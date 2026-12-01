@@ -8,11 +8,13 @@ import {
   Home,
   CalendarCheck,
   ArrowLeft,
+  BadgeCheck,
 } from "lucide-react";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Users", href: "/admin/users", icon: Users },
+  { label: "Verifications", href: "/admin/verifications", icon: BadgeCheck },
   { label: "Listings", href: "/admin/listings", icon: Home },
   { label: "Visit Requests", href: "/admin/visits", icon: CalendarCheck },
 ];
