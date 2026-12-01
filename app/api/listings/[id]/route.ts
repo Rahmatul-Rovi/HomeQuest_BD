@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { createNotification } from "@/lib/notifications";
+
+async function createNotification(notification: {
+  userId: string;
+  type: "VISIT_CANCELLED";
+  title: string;
+  body: string;
+  link: string;
+}) {
+  return prisma.notification.create({ data: notification });
+}
 
 const EDITABLE_STATUSES = ["ACTIVE", "RENTED", "SOLD"] as const;
 type EditableStatus = (typeof EDITABLE_STATUSES)[number];
