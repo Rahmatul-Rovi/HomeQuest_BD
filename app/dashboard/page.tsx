@@ -17,6 +17,9 @@ import {
   Check,
   X as XIcon,
   Clock,
+  CheckCircle2,
+  RotateCcw,
+  Trash2,
 } from "lucide-react";
 
 type MyListing = {
@@ -40,12 +43,42 @@ type VisitRequest = {
   tenant: { name: string; email: string };
 };
 
+type ListingStatus = "ACTIVE" | "RENTED" | "SOLD";
+
 const STATUS_STYLES: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-700",
   CONFIRMED: "bg-emerald-100 text-emerald-700",
   REJECTED: "bg-red-100 text-red-700",
   COMPLETED: "bg-gray-100 text-gray-600",
   CANCELLED: "bg-gray-100 text-gray-400",
+};
+
+const LISTING_STATUS: Record<string, { label: string; className: string }> = {
+  ACTIVE: { label: "Active", className: "bg-emerald-100 text-emerald-700" },
+  RENTED: { label: "Rented", className: "bg-amber-100 text-amber-700" },
+  SOLD: { label: "Sold", className: "bg-amber-100 text-amber-700" },
+  PENDING: { label: "Pending", className: "bg-gray-100 text-gray-600" },
+};
+
+const STATUS_CONFIRM: Record<
+  ListingStatus,
+  { title: string; text: string; button: string }
+> = {
+  RENTED: {
+    title: "Mark as rented?",
+    text: "It will be hidden from search. Pending and confirmed visits will be cancelled and those tenants notified.",
+    button: "Yes, mark as rented",
+  },
+  SOLD: {
+    title: "Mark as sold?",
+    text: "It will be hidden from search. Pending and confirmed visits will be cancelled and those tenants notified.",
+    button: "Yes, mark as sold",
+  },
+  ACTIVE: {
+    title: "Make available again?",
+    text: "This property will show up in search again.",
+    button: "Yes, make available",
+  },
 };
 
 export default function DashboardPage() {
@@ -56,6 +89,7 @@ export default function DashboardPage() {
   const [listings, setListings] = useState<MyListing[]>([]);
   const [requests, setRequests] = useState<VisitRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -73,8 +107,8 @@ export default function DashboardPage() {
           fetch("/api/listings/my-listings"),
           fetch("/api/visits?role=owner"),
         ]);
-        setListings(await listingsRes.json());
-        setRequests(await requestsRes.json());
+        setListings(listingsRes.ok ? await listingsRes.json() : []);
+        setRequests(requestsRes.ok ? await requestsRes.json() : []);
       } catch {
         Swal.fire({
           icon: "error",
@@ -88,6 +122,16 @@ export default function DashboardPage() {
 
     loadData();
   }, [status]);
+
+  // Listing status badle / delete hole visit request gulo change hoy, tai abar load
+  const refreshRequests = async () => {
+    try {
+      const res = await fetch("/api/visits?role=owner");
+      if (res.ok) setRequests(await res.json());
+    } catch {
+      // silent: purono list thakbe
+    }
+  };
 
   const handleRequestAction = async (id: string, newStatus: "CONFIRMED" | "REJECTED") => {
     try {
@@ -115,6 +159,113 @@ export default function DashboardPage() {
         title: "Something Went Wrong",
         confirmButtonColor: "#16A34A",
       });
+    }
+  };
+
+  const changeListingStatus = async (listing: MyListing, newStatus: ListingStatus) => {
+    const copy = STATUS_CONFIRM[newStatus];
+
+    const confirm = await Swal.fire({
+      icon: "question",
+      title: copy.title,
+      text: copy.text,
+      showCancelButton: true,
+      confirmButtonText: copy.button,
+      confirmButtonColor: "#16A34A",
+      cancelButtonColor: "#9CA3AF",
+    });
+    if (!confirm.isConfirmed) return;
+
+    setBusyId(listing.id);
+    try {
+      const res = await fetch(`/api/listings/${listing.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        Swal.fire({
+          icon: "error",
+          title: "Could not update",
+          text: data.error || "Something went wrong.",
+          confirmButtonColor: "#16A34A",
+        });
+        return;
+      }
+
+      setListings((prev) =>
+        prev.map((l) => (l.id === listing.id ? { ...l, status: data.status } : l))
+      );
+      if (newStatus !== "ACTIVE") await refreshRequests();
+
+      Swal.fire({
+        icon: "success",
+        title:
+          newStatus === "RENTED"
+            ? "Marked as rented"
+            : newStatus === "SOLD"
+            ? "Marked as sold"
+            : "Property is available again",
+        timer: 1300,
+        showConfirmButton: false,
+      });
+    } catch {
+      Swal.fire({
+        icon: "error",
+        title: "Something Went Wrong",
+        confirmButtonColor: "#16A34A",
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const deleteListing = async (listing: MyListing) => {
+    const confirm = await Swal.fire({
+      icon: "warning",
+      title: "Delete this listing?",
+      text: `"${listing.title}" will be permanently deleted along with its visit requests and chats. This cannot be undone.`,
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete",
+      confirmButtonColor: "#DC2626",
+      cancelButtonColor: "#9CA3AF",
+    });
+    if (!confirm.isConfirmed) return;
+
+    setBusyId(listing.id);
+    try {
+      const res = await fetch(`/api/listings/${listing.id}`, { method: "DELETE" });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        Swal.fire({
+          icon: "error",
+          title: "Could not delete",
+          text: data?.error || "Something went wrong.",
+          confirmButtonColor: "#16A34A",
+        });
+        return;
+      }
+
+      setListings((prev) => prev.filter((l) => l.id !== listing.id));
+      await refreshRequests();
+
+      Swal.fire({
+        icon: "success",
+        title: "Listing deleted",
+        timer: 1200,
+        showConfirmButton: false,
+      });
+    } catch {
+      Swal.fire({
+        icon: "error",
+        title: "Something Went Wrong",
+        confirmButtonColor: "#16A34A",
+      });
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -199,47 +350,101 @@ export default function DashboardPage() {
                 </Link>
               </div>
             ) : (
-              listings.map((listing) => (
-                <Link
-                  key={listing.id}
-                  href={`/listings/${listing.id}`}
-                  className="flex gap-4 bg-white border border-gray-100 rounded-xl p-4 hover:shadow-sm transition"
-                >
-                  <div className="relative w-24 h-20 rounded-lg overflow-hidden bg-gray-100 shrink-0">
-                    {listing.images[0] ? (
-                      <Image
-                        src={listing.images[0]}
-                        alt={listing.title}
-                        fill
-                        sizes="96px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-300 text-xs">
-                        No Image
-                      </div>
-                    )}
-                  </div>
+              listings.map((listing) => {
+                const statusStyle = LISTING_STATUS[listing.status] ?? LISTING_STATUS.PENDING;
+                const isActive = listing.status === "ACTIVE";
+                const closedStatus: ListingStatus =
+                  listing.listingType === "RENT" ? "RENTED" : "SOLD";
+                const busy = busyId === listing.id;
 
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-gray-900 truncate">{listing.title}</h3>
-                    <p className="text-gray-500 text-xs flex items-center gap-1 mt-0.5">
-                      <MapPin size={12} /> {listing.address}
-                    </p>
-                    <div className="flex items-center gap-3 mt-2">
-                      <span className="text-primary font-bold text-sm">
-                        ৳{listing.price.toLocaleString()}
-                      </span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
-                        {listing.status}
-                      </span>
-                      <span className="text-xs text-gray-400">
-                        {listing._count.visitRequests} visit requests
-                      </span>
+                return (
+                  <div
+                    key={listing.id}
+                    className={`bg-white border border-gray-100 rounded-xl p-4 hover:shadow-sm transition ${
+                      isActive ? "" : "bg-gray-50/60"
+                    }`}
+                  >
+                    <div className="flex gap-4">
+                      <Link
+                        href={`/listings/${listing.id}`}
+                        className="relative w-24 h-20 rounded-lg overflow-hidden bg-gray-100 shrink-0"
+                      >
+                        {listing.images[0] ? (
+                          <Image
+                            src={listing.images[0]}
+                            alt={listing.title}
+                            fill
+                            sizes="96px"
+                            className={`object-cover ${isActive ? "" : "grayscale opacity-70"}`}
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-gray-300 text-xs">
+                            No Image
+                          </div>
+                        )}
+                      </Link>
+
+                      <div className="flex-1 min-w-0">
+                        <Link
+                          href={`/listings/${listing.id}`}
+                          className="block font-semibold text-gray-900 truncate hover:text-primary transition"
+                        >
+                          {listing.title}
+                        </Link>
+                        <p className="text-gray-500 text-xs flex items-center gap-1 mt-0.5">
+                          <MapPin size={12} /> {listing.address}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2">
+                          <span className="text-primary font-bold text-sm">
+                            ৳{listing.price.toLocaleString()}
+                          </span>
+                          <span
+                            className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusStyle.className}`}
+                          >
+                            {statusStyle.label}
+                          </span>
+                          <span className="text-xs text-gray-400">
+                            {listing._count.visitRequests} visit requests
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-gray-100">
+                      {isActive ? (
+                        <Button
+                          onClick={() => changeListingStatus(listing, closedStatus)}
+                          disabled={busy}
+                          variant="outline"
+                          className="text-xs border-primary/30 text-primary hover:bg-primary-light flex items-center gap-1.5"
+                        >
+                          <CheckCircle2 size={15} />
+                          {listing.listingType === "RENT" ? "Mark as Rented" : "Mark as Sold"}
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={() => changeListingStatus(listing, "ACTIVE")}
+                          disabled={busy}
+                          variant="outline"
+                          className="text-xs border-primary/30 text-primary hover:bg-primary-light flex items-center gap-1.5"
+                        >
+                          <RotateCcw size={15} /> Make Available Again
+                        </Button>
+                      )}
+
+                      <Button
+                        onClick={() => deleteListing(listing)}
+                        disabled={busy}
+                        variant="outline"
+                        className="text-xs border-red-200 text-red-500 hover:bg-red-50 flex items-center gap-1.5 ml-auto"
+                      >
+                        <Trash2 size={15} /> Delete
+                      </Button>
                     </div>
                   </div>
-                </Link>
-              ))
+                );
+              })
             )}
           </div>
         )}
