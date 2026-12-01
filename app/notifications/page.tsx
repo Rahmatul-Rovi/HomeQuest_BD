@@ -18,6 +18,7 @@ import {
   ShieldAlert,
   Trash2,
   CheckCheck,
+  ShieldCheck,
 } from "lucide-react";
 
 type NotificationItem = {
@@ -41,6 +42,7 @@ const TYPE_STYLES: Record<
   OWNER_VERIFIED: { icon: BadgeCheck, bg: "bg-emerald-100", text: "text-emerald-600" },
   OWNER_UNVERIFIED: { icon: ShieldAlert, bg: "bg-amber-100", text: "text-amber-600" },
   LISTING_REMOVED: { icon: Trash2, bg: "bg-red-100", text: "text-red-500" },
+    VERIFICATION_SUBMITTED: { icon: ShieldCheck, bg: "bg-amber-100", text: "text-amber-600" },
 };
 
 function timeAgo(dateString: string) {

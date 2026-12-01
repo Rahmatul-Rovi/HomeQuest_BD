@@ -392,7 +392,10 @@ export default function ProfilePage() {
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { label: "Messages", href: "/messages", icon: MessageCircleMore },
     { label: "Notifications", href: "/notifications", icon: Bell },
-    { label: "Wishlist", href: "/wishlist", icon: Heart },
+       { label: "Wishlist", href: "/wishlist", icon: Heart },
+    ...(!profile.verified
+      ? [{ label: "Get Verified", href: "/verification", icon: BadgeCheck }]
+      : []),
     ...(profile.role === "ADMIN"
       ? [{ label: "Admin Panel", href: "/admin", icon: ShieldCheck }]
       : []),
@@ -454,9 +457,12 @@ export default function ProfilePage() {
                       <BadgeCheck size={13} /> Verified
                     </span>
                   ) : (
-                    <span className="text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
-                      Not verified
-                    </span>
+                    <Link
+  href="/verification"
+  className="text-xs font-medium text-amber-700 bg-amber-100 hover:bg-amber-200 px-2.5 py-1 rounded-full transition"
+>
+  Not verified · Get verified
+</Link>
                   )}
                 </div>
               </div>
