@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
     if (ids) {
       const idArray = ids.split(",").filter(Boolean);
       const listings = await prisma.listing.findMany({
-        where: { id: { in: idArray } },
+        where: { id: { in: idArray }, status: "ACTIVE" },
         include: { owner: { select: { name: true, verified: true } } },
       });
       return NextResponse.json(listings);
@@ -103,7 +103,6 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Prothom listing banale TENANT theke OWNER role e promote
     await prisma.user.updateMany({
       where: { id: session.user.id, role: "TENANT" },
       data: { role: "OWNER" },
