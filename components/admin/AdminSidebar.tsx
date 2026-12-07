@@ -23,40 +23,90 @@ export default function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 shrink-0 bg-white border-r border-gray-100 min-h-screen sticky top-0 hidden md:flex flex-col">
-      <div className="px-6 py-5 border-b border-gray-100">
-        <h2 className="font-bold text-gray-900">Admin Panel</h2>
-        <p className="text-xs text-gray-400 mt-0.5">HomeQuest BD</p>
+    <aside className="w-64 shrink-0 bg-gradient-to-b from-emerald-50/80 via-white to-green-50/60 border-r border-emerald-100 min-h-screen sticky top-0 hidden md:flex flex-col">
+
+      {/* Sidebar Header */}
+      <div className="px-6 py-6 border-b border-emerald-100">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center shadow-md shadow-emerald-200">
+            <Home size={20} className="text-white" />
+          </div>
+
+          <div>
+            <h2 className="font-bold text-gray-900 text-lg tracking-tight">
+              Admin Panel
+            </h2>
+            <p className="text-xs text-emerald-600 font-medium mt-0.5">
+              HomeQuest BD
+            </p>
+          </div>
+        </div>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      {/* Navigation */}
+      <nav className="flex-1 px-3 py-5 space-y-2">
+        <p className="px-3 mb-3 text-[10px] font-bold uppercase tracking-[0.15em] text-emerald-600/70">
+          Main Menu
+        </p>
+
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = pathname === item.href;
+
+          const active =
+            pathname === item.href ||
+            (item.href !== "/admin" && pathname.startsWith(item.href));
+
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                active
-                  ? "bg-primary-light text-primary"
-                  : "text-gray-600 hover:bg-gray-50"
-              }`}
+             className={`group flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
+  active
+    ? "bg-[#E2F5E9] text-[#166534] border border-[#BBE7CA] shadow-sm"
+    : "text-[#4B6353] hover:bg-[#F0F9F2] hover:text-[#15803D] hover:translate-x-1"
+}`}
             >
-              <Icon size={18} />
-              {item.label}
+              <Icon
+                size={19}
+                className={`transition-all duration-300 ${
+                  active
+                    ? "text-white"
+                    : "text-emerald-600 group-hover:scale-110"
+                }`}
+              />
+
+              <span className="flex-1">{item.label}</span>
+
+              {active && (
+                <span className="w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
+              )}
             </Link>
           );
         })}
       </nav>
 
-      <div className="px-3 py-4 border-t border-gray-100">
+      {/* Back to Site */}
+      <div className="px-3 py-4 border-t border-emerald-100">
         <Link
           href="/"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-50 transition"
+          className="group flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-gray-500 hover:bg-emerald-100/70 hover:text-emerald-700 transition-all duration-300"
         >
-          <ArrowLeft size={18} /> Back to Site
+          <ArrowLeft
+            size={18}
+            className="text-emerald-600 group-hover:-translate-x-1 transition-transform duration-300"
+          />
+
+          Back to Site
         </Link>
+
+        <div className="mt-4 mx-3 px-3 py-3 rounded-xl bg-emerald-100/50 border border-emerald-100">
+          <p className="text-xs font-semibold text-emerald-800">
+            HomeQuest BD
+          </p>
+          <p className="text-[10px] text-emerald-600 mt-1">
+            Admin Dashboard
+          </p>
+        </div>
       </div>
     </aside>
   );

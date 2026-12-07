@@ -3,8 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { createNotification } from "@/src/lib/notifications";
 
-
-// POST - Notun visit request create kora
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
@@ -29,6 +27,7 @@ export async function POST(req: NextRequest) {
     if (!listing) {
       return NextResponse.json({ error: "Listing not found" }, { status: 404 });
     }
+
 
     if (listing.ownerId === session.user.id) {
       return NextResponse.json(
