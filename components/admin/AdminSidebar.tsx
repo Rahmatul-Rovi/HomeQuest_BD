@@ -60,11 +60,11 @@ export default function AdminSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`group flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
-                active
-                  ? "bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-md shadow-emerald-200/70"
-                  : "text-gray-600 hover:bg-emerald-100/70 hover:text-emerald-700 hover:translate-x-1"
-              }`}
+             className={`group flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
+  active
+    ? "bg-[#E2F5E9] text-[#166534] border border-[#BBE7CA] shadow-sm"
+    : "text-[#4B6353] hover:bg-[#F0F9F2] hover:text-[#15803D] hover:translate-x-1"
+}`}
             >
               <Icon
                 size={19}
