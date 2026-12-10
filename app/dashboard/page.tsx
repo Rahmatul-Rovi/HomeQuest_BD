@@ -123,13 +123,12 @@ export default function DashboardPage() {
     loadData();
   }, [status]);
 
-  // Listing status badle / delete hole visit request gulo change hoy, tai abar load
   const refreshRequests = async () => {
     try {
       const res = await fetch("/api/visits?role=owner");
       if (res.ok) setRequests(await res.json());
     } catch {
-      // silent: purono list thakbe
+
     }
   };
 
