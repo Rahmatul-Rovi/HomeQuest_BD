@@ -15,6 +15,8 @@ export async function GET() {
       name: true,
       email: true,
       role: true,
+      image: true, 
+      phone: true,
       verified: true,
       createdAt: true,
       _count: { select: { listings: true } },
