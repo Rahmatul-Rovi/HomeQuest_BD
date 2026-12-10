@@ -15,7 +15,6 @@ async function createNotification(notification: {
 const EDITABLE_STATUSES = ["ACTIVE", "RENTED", "SOLD"] as const;
 type EditableStatus = (typeof EDITABLE_STATUSES)[number];
 
-// Listing unavailable hole, jader PENDING/CONFIRMED visit chhilo tader notify kora
 async function notifyOpenVisitors(
   listingId: string,
   message: string,
