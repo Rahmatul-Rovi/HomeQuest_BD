@@ -83,7 +83,6 @@ export default function Navbar() {
     loadCounts();
     const interval = setInterval(loadCounts, 8000);
 
-    // Tab e ferot ashle ba onno page theke event ashle sathe sathe refresh
     window.addEventListener("focus", loadCounts);
     window.addEventListener("hq:counts-refresh", loadCounts);
 
